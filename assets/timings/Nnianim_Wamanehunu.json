@@ -1,0 +1,36 @@
+{
+  "audioFile": "Nnianim_Wamanehunu.mp3",
+  "duration": 11.905,
+  "segments": [
+    {
+      "id": "1",
+      "text": "W'amanehunu nyinaa",
+      "start": 2.161,
+      "end": 3.721
+    },
+    {
+      "id": "2",
+      "text": "ano aduru",
+      "start": 3.721,
+      "end": 4.246
+    },
+    {
+      "id": "3",
+      "text": "ne Me nkae",
+      "start": 4.246,
+      "end": 6.927
+    },
+    {
+      "id": "4",
+      "text": "mma wo werɛ",
+      "start": 6.927,
+      "end": 8.390
+    },
+    {
+      "id": "5",
+      "text": "mfi eyi.",
+      "start": 8.400,
+      "end": 9.407
+    }
+  ]
+}

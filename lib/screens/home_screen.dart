@@ -326,23 +326,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       for (final category in regularCategories)
         _HomeListItem(type: _HomeItemType.tile, category: category),
       if (showBeNguaSection)
-        _HomeListItem(
-          type: _HomeItemType.bengua,
-          child: _buildBeNguaSection(isTablet: isTablet),
-        ),
+        _HomeListItem(type: _HomeItemType.bengua, child: _buildBeNguaSection()),
       if (showKokomiMunyuhiSection)
         _HomeListItem(
           type: _HomeItemType.kokomimunyuhi,
-          child: _buildKokomiMunyuhiSection(isTablet: isTablet),
+          child: _buildKokomiMunyuhiSection(),
         ),
       if (showTwiSections) ...[
-        _HomeListItem(
-          type: _HomeItemType.nnapon,
-          child: _buildNnaponSection(isTablet: isTablet),
-        ),
+        _HomeListItem(type: _HomeItemType.nnapon, child: _buildNnaponSection()),
         _HomeListItem(
           type: _HomeItemType.ahintasem,
-          child: _buildAhintasemSection(isTablet: isTablet),
+          child: _buildAhintasemSection(),
         ),
       ],
     ];
@@ -359,19 +353,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             item.type == _HomeItemType.kokomimunyuhi) {
           return item.child!;
         }
-        return _buildCategoryTile(item.category!, isTablet: isTablet);
+        return _buildCategoryTile(item.category!);
       },
     );
   }
 
-  Widget _buildCategoryTile(String category, {bool isTablet = false}) {
+  Widget _buildCategoryTile(String category) {
     return ListTile(
       title: Text(
         category,
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          fontSize: isTablet ? 20 : null,
-          fontWeight: FontWeight.w500,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
       ),
       onTap: () {
         Navigator.push(
@@ -383,13 +376,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   /// Builds the expanded accordion section for Nnapɔn Nna Mpae.
-  Widget _buildNnaponSection({bool isTablet = false}) {
+  Widget _buildNnaponSection() {
     final theme = Theme.of(context);
 
     final subGroups = _nnaponSubGroupKeys;
     final sections = <Widget>[];
     for (int i = 0; i < subGroups.length; i++) {
-      sections.add(_buildSubGroupLink(subGroups[i], isTablet: isTablet));
+      sections.add(_buildSubGroupLink(subGroups[i]));
       if (i < subGroups.length - 1) {
         sections.add(const Divider(height: 1, thickness: 0.5));
       }
@@ -405,7 +398,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: isTablet ? 22 : null,
             ),
           ),
         ),
@@ -417,7 +409,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   /// Builds the Ahintasɛm section with a link to the hidden words category.
-  Widget _buildAhintasemSection({bool isTablet = false}) {
+  Widget _buildAhintasemSection() {
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -429,15 +421,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: isTablet ? 22 : null,
             ),
           ),
         ),
         const Divider(height: 1, thickness: 0.5),
-        _buildSubGroupLink(
-          PrayerCategories.ahintasemArabic,
-          isTablet: isTablet,
-        ),
+        _buildSubGroupLink(PrayerCategories.ahintasemArabic),
         const Divider(height: 1, thickness: 0.5),
         const SizedBox(height: 4),
       ],
@@ -445,13 +433,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   /// Builds the Be Ngua Yemi Kuaefami section for Dangme.
-  Widget _buildBeNguaSection({bool isTablet = false}) {
+  Widget _buildBeNguaSection() {
     final theme = Theme.of(context);
 
     final subGroups = beNguaSubGroups;
     final sections = <Widget>[];
     for (int i = 0; i < subGroups.length; i++) {
-      sections.add(_buildSubGroupLink(subGroups[i], isTablet: isTablet));
+      sections.add(_buildSubGroupLink(subGroups[i]));
       if (i < subGroups.length - 1) {
         sections.add(const Divider(height: 1, thickness: 0.5));
       }
@@ -467,7 +455,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: isTablet ? 22 : null,
             ),
           ),
         ),
@@ -479,13 +466,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   /// Builds the Kɔkɔmi Munyuhi section for Dangme.
-  Widget _buildKokomiMunyuhiSection({bool isTablet = false}) {
+  Widget _buildKokomiMunyuhiSection() {
     final theme = Theme.of(context);
 
     final subGroups = kokomiMunyuhiSubGroups;
     final sections = <Widget>[];
     for (int i = 0; i < subGroups.length; i++) {
-      sections.add(_buildSubGroupLink(subGroups[i], isTablet: isTablet));
+      sections.add(_buildSubGroupLink(subGroups[i]));
       if (i < subGroups.length - 1) {
         sections.add(const Divider(height: 1, thickness: 0.5));
       }
@@ -501,7 +488,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: isTablet ? 22 : null,
             ),
           ),
         ),
@@ -515,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   /// A tappable link inside the Nnapɔn section that opens the category or,
   /// for single-prayer subgroups, the detail screen directly.
-  Widget _buildSubGroupLink(String category, {bool isTablet = false}) {
+  Widget _buildSubGroupLink(String category) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       title: FittedBox(
@@ -523,10 +509,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         alignment: Alignment.centerLeft,
         child: Text(
           category,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            fontSize: isTablet ? 20 : null,
-            fontWeight: FontWeight.w500,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
         ),
       ),
       onTap: () async {
@@ -679,10 +664,7 @@ class _FavoritesTabState extends State<_FavoritesTab> {
               horizontal: 14,
               vertical: 6,
             ),
-            title: PrayerTileTitle(
-              prayer: prayer,
-              fontSize: isTablet ? 20 : null,
-            ),
+            title: PrayerTileTitle(prayer: prayer),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Row(
@@ -707,7 +689,7 @@ class _FavoritesTabState extends State<_FavoritesTab> {
                             : prayer.category,
                         maxLines: 1,
                         style: TextStyle(
-                          fontSize: isTablet ? 14 : 12,
+                          fontSize: 12,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -724,7 +706,7 @@ class _FavoritesTabState extends State<_FavoritesTab> {
                     Text(
                       '${prayerWordCount(prayer)}',
                       style: TextStyle(
-                        fontSize: isTablet ? 14 : 12,
+                        fontSize: 12,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),

@@ -7,6 +7,7 @@ import '../services/database_service.dart';
 import '../utils/categories.dart';
 import '../utils/constants.dart';
 import '../utils/navigation.dart';
+import '../utils/responsive.dart';
 import '../widgets/prayer_list_tile.dart';
 import 'prayer_detail_screen.dart';
 
@@ -76,10 +77,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
   Widget build(BuildContext context) {
     final favoritesProvider = context.watch<FavoritesProvider>();
 
-    final isTablet = MediaQuery.of(context).size.shortestSide >= 600;
+    final size = MediaQuery.of(context).size;
+    // The master-detail split is only for tablets in landscape. Tablet
+    // portrait uses the same single-pane layout as phones.
+    final useSplitLayout = shouldUseSplitLayout(size);
 
     return Scaffold(
-      appBar: isTablet
+      appBar: useSplitLayout
           ? null
           : AppBar(
               title: FittedBox(
@@ -92,7 +96,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
               elevation: 0,
               foregroundColor: AppColors.accent,
             ),
-      body: isTablet
+      body: useSplitLayout
           ? _buildTabletLayout(favoritesProvider)
           : _buildPhoneLayout(favoritesProvider),
     );
@@ -104,7 +108,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     return _buildPrayerList(favoritesProvider);
   }
 
-  // ======== Tablet split layout (master-detail) ========
+  // ======== Tablet landscape split layout (master-detail) ========
 
   Widget _buildTabletLayout(FavoritesProvider favoritesProvider) {
     final screenWidth = MediaQuery.of(context).size.width;

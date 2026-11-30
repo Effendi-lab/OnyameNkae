@@ -100,85 +100,93 @@ Future<void> seedDatabase(Database db, {AssetBundle? bundle}) async {
     columns: ['id', 'title', 'language', 'audiopath', 'content'],
   );
   final consumedIds = <int>{};
+  var deleteCount = 0;
+  var audiopathUpdates = 0;
 
-  for (final prayer in seedPrayers) {
-    final result = findMatch(existingRows, prayer, consumedIds);
+  // Keep the whole sync in a single transaction.  Without this, every
+  // insert and update commits separately, which makes the first launch
+  // on slower devices take several seconds.
+  await db.transaction((txn) async {
+    for (final prayer in seedPrayers) {
+      final result = findMatch(existingRows, prayer, consumedIds);
 
-    if (result == null) {
-      // No match → insert as new.
-      await db.insert('prayers', prayer.toMap());
-      continue;
+      if (result == null) {
+        // No match → insert as new.
+        await txn.insert('prayers', prayer.toMap());
+        continue;
+      }
+
+      final (existingId, matchKind) = result;
+      consumedIds.add(existingId);
+
+      if (matchKind == MatchKind.exact) continue; // Already in sync.
+
+      if (matchKind == MatchKind.rename) {
+        // Content + language matches but title changed → delete old row and
+        // insert a fresh one so the new title/category are used.
+        await txn.delete('prayers', where: 'id = ?', whereArgs: [existingId]);
+        await txn.insert('prayers', prayer.toMap());
+      } else {
+        // audiopath or title+language match → update in place.
+        await txn.update(
+          'prayers',
+          prayer.toMap(),
+          where: 'id = ?',
+          whereArgs: [existingId],
+        );
+      }
     }
 
-    final (existingId, matchKind) = result;
-    consumedIds.add(existingId);
-
-    if (matchKind == MatchKind.exact) continue; // Already in sync.
-
-    if (matchKind == MatchKind.rename) {
-      // Content + language matches but title changed → delete old row and
-      // insert a fresh one so the new title/category are used.
-      await db.delete('prayers', where: 'id = ?', whereArgs: [existingId]);
-      await db.insert('prayers', prayer.toMap());
-    } else {
-      // audiopath or title+language match → update in place.
-      await db.update(
+    // ── Delete stale orphaned rows ──
+    //
+    // Any row in a seeded language whose (title, language) pair does not
+    // appear in the current seed data is stale — its title was changed in a
+    // seed edit, or the entry was removed entirely.  Delete it so the UI
+    // never shows duplicate categories alongside the up-to-date ones.
+    //
+    // We only touch rows in languages that seed data manages, so
+    // user-inserted prayers in other languages are never affected.
+    final seedTitleLang = seedPrayers
+        .map((p) => '${p.title}|${p.language}')
+        .toSet();
+    if (seedTitleLang.isNotEmpty) {
+      final placeholders = seedTitleLang.map((_) => '?').join(',');
+      deleteCount = await txn.delete(
         'prayers',
-        prayer.toMap(),
-        where: 'id = ?',
-        whereArgs: [existingId],
+        where:
+            "language IN (${_seededLanguages.map((l) => "'$l'").join(',')})"
+            " AND (title || '|' || language) NOT IN ($placeholders)",
+        whereArgs: seedTitleLang.toList(),
       );
     }
-  }
 
-  // ── Delete stale orphaned rows ──
-  //
-  // Any row in a seeded language whose (title, language) pair does not appear
-  // in the current seed data is stale — its title was changed in a seed edit,
-  // or the entry was removed entirely.  Delete it so the UI never shows
-  // duplicate categories alongside the up-to-date ones.
-  //
-  // We only touch rows in languages that seed data manages, so user-inserted
-  // prayers in other languages are never affected.
-  final seedTitleLang = seedPrayers
-      .map((p) => '${p.title}|${p.language}')
-      .toSet();
-  if (seedTitleLang.isNotEmpty) {
-    final placeholders = seedTitleLang.map((_) => '?').join(',');
-    final deleteCount = await db.delete(
-      'prayers',
-      where:
-          "language IN (${_seededLanguages.map((l) => "'$l'").join(',')})"
-          " AND (title || '|' || language) NOT IN ($placeholders)",
-      whereArgs: seedTitleLang.toList(),
-    );
-    if (deleteCount > 0) {
-      // ignore: avoid_print
-      debugPrint('seedDatabase: deleted $deleteCount orphaned rows');
+    // ── Force audiopaths from seed data ──
+    //
+    // Only updates rows whose audiopath differs from the seed data value.
+    // This avoids unnecessary SQL UPDATE commands when nothing changed.
+    for (final prayer in seedPrayers) {
+      if (prayer.audiopath == null || prayer.audiopath!.isEmpty) continue;
+      // Only update if the current DB value differs from the seed value.
+      final changed = await txn.update(
+        'prayers',
+        {'audiopath': prayer.audiopath},
+        where:
+            'title = ? AND language = ? AND content = ? AND audiopath IS NOT ?',
+        whereArgs: [
+          prayer.title,
+          prayer.language,
+          prayer.content,
+          prayer.audiopath,
+        ],
+      );
+      audiopathUpdates += changed;
     }
-  }
+  });
 
-  // ── Force audiopaths from seed data ──
-  //
-  // Only updates rows whose audiopath differs from the seed data value.
-  // This avoids unnecessary SQL UPDATE commands when nothing changed.
-  int audiopathUpdates = 0;
-  for (final prayer in seedPrayers) {
-    if (prayer.audiopath == null || prayer.audiopath!.isEmpty) continue;
-    // Only update if the current DB value differs from the seed value.
-    final changed = await db.update(
-      'prayers',
-      {'audiopath': prayer.audiopath},
-      where:
-          'title = ? AND language = ? AND content = ? AND audiopath IS NOT ?',
-      whereArgs: [
-        prayer.title,
-        prayer.language,
-        prayer.content,
-        prayer.audiopath,
-      ],
-    );
-    audiopathUpdates += changed;
+  // ignore: avoid_print
+  if (deleteCount > 0) {
+    // ignore: avoid_print
+    debugPrint('seedDatabase: deleted $deleteCount orphaned rows');
   }
   // ignore: avoid_print
   if (audiopathUpdates > 0) {

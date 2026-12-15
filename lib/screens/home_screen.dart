@@ -9,8 +9,10 @@ import '../services/preferences_service.dart';
 import '../utils/categories.dart';
 import '../utils/constants.dart';
 import '../utils/navigation.dart';
+import '../widgets/ninety_five_star_button.dart';
 import '../widgets/prayer_list_tile.dart';
 import 'category_screen.dart';
+import 'counter_screen.dart';
 import 'prayer_detail_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
@@ -128,6 +130,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
+  void _openCounter() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CounterScreen()),
+    );
+  }
+
   void _openSettings() {
     Navigator.push(
       context,
@@ -152,15 +161,19 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             scrolledUnderElevation: 0,
             title: Align(
               alignment: Alignment.centerLeft,
-              child: Text(
-                _selectedLanguage == 'Dangme'
-                    ? "Bahá'í Kuaefami"
-                    : _selectedLanguage == 'Twi'
-                    ? "Bahá'í Mpae"
-                    : 'Prayers',
-                style: TextStyle(
-                  fontSize: isTablet ? 22 : 18,
-                  color: AppColors.accent,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  _selectedLanguage == 'Dangme'
+                      ? "Bahá'í Kuaefami"
+                      : _selectedLanguage == 'Twi'
+                      ? "Bahá'í Mpae"
+                      : 'Prayers',
+                  style: TextStyle(
+                    fontSize: isTablet ? 22 : 18,
+                    color: AppColors.accent,
+                  ),
                 ),
               ),
             ),
@@ -168,6 +181,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             pinned: true,
             floating: true,
             actions: [
+              NinetyFiveStarButton(onPressed: _openCounter),
               // Only show search and language on Categories tab.
               // Wrapped in AnimatedBuilder so icons appear/disappear
               // instantly mid-swipe without a full-widget rebuild.

@@ -15,10 +15,9 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  static const _fontFamilies = ['', 'serif', 'monospace', 'Noto Sans'];
+  static const _fontFamilies = ['serif', 'monospace', 'Noto Sans'];
 
   static const _fontLabels = {
-    '': 'System Default',
     'serif': 'Serif',
     'monospace': 'Monospace',
     'Noto Sans': 'Noto Sans',
@@ -123,7 +122,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             icon: Icons.font_download_outlined,
             title: 'Font Family',
             child: DropdownButtonFormField<String>(
-              initialValue: fontProvider.fontFamily,
+              initialValue: _fontFamilies.contains(fontProvider.fontFamily)
+                  ? fontProvider.fontFamily
+                  : 'Noto Sans',
               decoration: InputDecoration(
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -149,9 +150,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: family,
                   child: Text(
                     _fontLabels[family]!,
-                    style: TextStyle(
-                      fontFamily: family.isEmpty ? null : family,
-                    ),
+                    style: TextStyle(fontFamily: family),
                   ),
                 );
               }).toList(),
@@ -302,9 +301,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     : 'O Awurade! Wo ne me guankɔbea, na mede me koma ato hɔ '
                           'rehwɛ Wo nsenkyerɛnne kwan.',
                 style: TextStyle(
-                  fontFamily: fontProvider.fontFamily.isEmpty
-                      ? null
-                      : fontProvider.fontFamily,
+                  fontFamily: fontProvider.fontFamily,
                   fontSize: fontProvider.fontSize,
                   height: 1.7,
                   color: colorScheme.onSurface,
